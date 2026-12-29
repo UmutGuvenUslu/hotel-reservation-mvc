@@ -1,244 +1,54 @@
-<div align="center">
+# 🏨 OtelZone
 
-# 🏨 OtelZone - ASP.NET MVC Otel Rezervasyon ve Yönetim Sistemi
+Otel arama, oda rezervasyonu ve yönetim paneli içeren, katmanlı yapıda bir ASP.NET Core MVC uygulaması.
 
-**Katmanlı mimari (N-Tier) ile geliştirilmiş, misafir rezervasyon süreçlerini ve otel yönetim operasyonlarını uçtan uca otomatikleştiren kurumsal web platformu.**
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)
+![EF Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927)
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge)](https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-Framework%20%7C%20Core-purple?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-2019%2B-red?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)](CONTRIBUTING.md)
-[![GitHub Stars](https://img.shields.io/github/stars/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-?style=for-the-badge&color=blue)](https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-/stargazers)
+## Özellikler
 
-<p align="center">
-  <a href="#-neden-otelzone">Neden OtelZone?</a> •
-  <a href="#-sistem-mimarisi-ve-katmanlar-n-tier-architecture">Katmanlı Mimari</a> •
-  <a href="#-rezervasyon-ve-oda-tahsis-akışı-booking-flow">Rezervasyon Akışı</a> •
-  <a href="#-yönetici-oda-ve-doluluk-yönetim-akışı-admin-flow">Yönetici Akışı</a> •
-  <a href="#-temel-özellikler">Özellikler</a> •
-  <a href="#-kurulum-ve-çalıştırma">Kurulum</a> •
-  <a href="#-proje-dizin-yapısı">Dizin Yapısı</a>
-</p>
+**Müşteri**
 
-</div>
+- Üyelik ve giriş
+- Otelleri ada, şehre ve ilçeye göre filtreleme
+- Seçilen tarihlerde onaylanmış rezervasyonu olan odaları eleme
+- Rezervasyon oluşturma, listeleme ve iptal etme
+- Otellere puan ve yorum bırakma
 
----
+**Yönetici**
 
-## 🎯 Neden OtelZone?
+- Otel ve oda ekleme, düzenleme, silme
+- Rezervasyonları onaylama, reddetme veya beklemeye alma
+- Kullanıcıları listeleme, düzenleme ve silme
 
-> **Problem:** Manuel rezervasyon takipleri, birbirinden kopuk oda yönetim sistemleri ve karmaşık müşteri arayüzleri otel işletmelerinde çift rezervasyon (overbooking) riskine, gelir kayıplarına ve misafir memnuniyetsizliğine yol açar.
+Rezervasyonlar "Admin Onayı Bekleniyor" durumunda oluşturulur. Parolalar ASP.NET Core Identity'nin `PasswordHasher` sınıfıyla hash'lenir; otel, oda, kullanıcı ve onay işlemleri yönetici rolü ister. Ödeme için veri modeli vardır, ödeme akışı yoktur.
 
-**Çözüm:** **OtelZone**, hem otel misafirleri hem de otel yöneticileri için geliştirilmiş kapsamlı bir rezervasyon yönetim platformudur. Oda tiplerinin, fiyatlandırma stratejilerinin, müsaitlik durumlarının ve müşteri kayıtlarının tek merkezden hatasız yönetilmesini sağlar.
+## Katmanlar
 
----
+| Proje | Görev |
+| :--- | :--- |
+| `OtelZone.Entity` | Varlıklar ve FluentValidation kuralları |
+| `OtelZone.DataAccess` | `OtelZoneContext` ve migration'lar |
+| `OtelZone.Business` | Otel ve kullanıcı servisleri |
+| `OtelZone.WebUI` | Controller'lar, Razor görünümleri ve statik dosyalar |
 
-## 🧠 Sistem Mimarisi ve Katmanlar (N-Tier Architecture)
+## Kurulum
 
-Uygulama, kurumsal **N-Tier (Çok Katmanlı)** mimari standartlarına uygun olarak tasarlanmıştır:
+.NET 8 SDK, SQL Server ve EF Core araçları (`dotnet tool install --global dotnet-ef`) gerekir.
 
-```mermaid
-flowchart TD
-    subgraph UI_Katmani["🖥️ OtelZone.WebUI (Presentation Layer)"]
-        Controllers[MVC Controllers / Admin & Guest]
-        Views[Razor Views / HTML5, CSS3, JS]
-        ViewModels[DTOs & ViewModels]
-    end
-
-    subgraph Business_Katmani["🧠 OtelZone.Business (Business Logic Layer)"]
-        ServiceInterfaces[IService Interfaces]
-        ServiceManagers[Manager Classes / Validation & Rules]
-    end
-
-    subgraph Data_Katmani["⚙️ OtelZone.DataAccess (Data Access Layer)"]
-        RepoInterfaces[IRepository Interfaces]
-        EFRepos[EntityFramework Repositories]
-        DBContext[OtelZoneDbContext]
-    end
-
-    subgraph Entity_Katmani["📦 OtelZone.Entity (Core Domain Layer)"]
-        Entities[Room, Booking, Guest, Category POCOs]
-    end
-
-    subgraph Database_Katmani["💾 Database"]
-        MSSQL[(Microsoft SQL Server)]
-    end
-
-    Controllers <--> ViewModels
-    Controllers <--> ServiceInterfaces
-    ServiceManagers -.->|Implemente Eder| ServiceInterfaces
-    ServiceManagers <--> RepoInterfaces
-    EFRepos -.->|Implemente Eder| RepoInterfaces
-    EFRepos <--> DBContext
-    DBContext <--> MSSQL
-    
-    Entities -.-> UI_Katmani
-    Entities -.-> Business_Katmani
-    Entities -.-> Data_Katmani
+```bash
+git clone https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-.git
+cd Asp.Net-MVC-hotel-reservation-system-
 ```
 
----
+`OtelZone.WebUI/appsettings.json` içindeki `SqlConnection` değerini kendi sunucunuza göre düzenleyin, sonra:
 
-## 🔄 Rezervasyon ve Oda Tahsis Akışı (Booking Flow)
-
-Bir misafirin oda seçimi, tarih kontrolü ve rezervasyon onay adımları:
-
-```mermaid
-flowchart TD
-    Start([👤 Misafir Tarih & Kişi Sayısı Seçer]) --> SearchRooms[🔍 Müsait Odaları Ara]
-    SearchRooms --> CheckAvail{Seçilen Tarihte Oda Boş mu?}
-    
-    CheckAvail -- Hayır --> AlertUser[❌ Bu Tarihlerde Oda Bulunamadı Uyarısı]
-    AlertUser --> SearchRooms
-    
-    CheckAvail -- Evet --> ListRooms[Oda Tiplerini ve Fiyatları Listele]
-    ListRooms --> SelectRoom[Oda Seçimi Yap ve Bilgileri Doldur]
-    SelectRoom --> ValidateInput{Giriş Bilgileri Geçerli mi?}
-    
-    ValidateInput -- Hayır --> ShowErrors[Hata Mesajlarını Göster]
-    ShowErrors --> SelectRoom
-    
-    ValidateInput -- Evet --> CreateBooking[Business Katmanında Rezervasyon Oluştur]
-    CreateBooking --> SaveDB[(Veritabanına 'Onay Bekliyor/Rezerve' Olarak Yaz)]
-    SaveDB --> SendMail[📧 Rezervasyon Onay E-postası Gönder]
-    SendMail --> SuccessView[✅ Rezervasyon Özet Ekranı]
-    SuccessView --> End([🏁 İşlem Tamamlandı])
+```bash
+dotnet ef database update --project OtelZone.DataAccess --startup-project OtelZone.WebUI
+dotnet run --project OtelZone.WebUI --launch-profile https
 ```
 
----
+Uygulama `https://localhost:7137` adresinde açılır.
 
-## 📊 Yönetici Oda ve Doluluk Yönetim Akışı (Admin Flow)
-
-Otel yetkilisinin oda durumu değiştirme ve doluluk takibi süreci:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Admin as 👨‍💼 Otel Yöneticisi
-    participant UI as 🖥️ Admin Paneli / Dashboard
-    participant Ctrl as 🌐 RoomController
-    participant Serv as 🧠 RoomManager (Business)
-    participant Repo as ⚙️ RoomRepository (DataAccess)
-    participant DB as 🗄️ SQL Server
-
-    Admin->>UI: Oda Durumunu Güncelle (Temizleniyor / Dolu / Bakımda)
-    UI->>Ctrl: POST /Admin/Room/UpdateStatus(roomId, statusId)
-    Ctrl->>Serv: ChangeRoomStatus(roomId, statusId)
-    Serv->>Serv: İş Kurallarını Doğrula (Müsaitlik Çakışma Kontrolü)
-    Serv->>Repo: UpdateStatusAsync(roomId, statusId)
-    Repo->>DB: UPDATE Rooms SET StatusId = @statusId WHERE Id = @roomId
-    DB-->>Repo: 1 Row Affected
-    Repo-->>Serv: İşlem Başarılı
-    Serv-->>Ctrl: SuccessResult
-    Ctrl-->>UI: Dashboard Metriklerini ve Tabloyu Güncelle
-    UI-->>Admin: Güncel Doluluk Oranını ve Oda Durumunu Göster
-```
-
----
-
-## ✨ Temel Özellikler
-
-* 🏨 **Dinamik Oda & Fiyat Yönetimi:** Oda tipleri, kapasiteleri, donanımları ve mevsime özel fiyatlandırma.
-* 📅 **Tarih Bazlı Müsaitlik Motoru:** Giriş-çıkış tarihlerine göre anlık boş oda sorgulama.
-* 📊 **Gelişmiş Yönetim Paneli (Admin Dashboard):** Günlük doluluk oranları, gelir grafikleri ve bekleyen rezervasyon listesi.
-* 🔒 **Rol Bazlı Yetkilendirme (RBAC):** Misafir, resepsiyonist ve yönetici rollerine göre ayrılmış panel erişimleri.
-* 🔍 **Filtreleme & Arama:** Kat, yatak sayısı, manzara ve fiyat aralığına göre anlık filtreleme.
-* 📧 **E-Posta Bildirim Entegrasyonu:** Rezervasyon onaylarında misafire ve yöneticiye otomatik bilgilendirme.
-
----
-
-## 🛠️ Teknik Altyapı
-
-| Katman / Modül | Teknoloji | Açıklama |
-| :--- | :--- | :--- |
-| **Backend & Web Framework** | C# / ASP.NET MVC | MVC deseniyle ayrılmış sağlam backend iş mantığı |
-| **ORM / Veri Erişimi** | Entity Framework | Code First / Database First ile LINQ tabanlı veritabanı operasyonları |
-| **Veritabanı** | Microsoft SQL Server | İlişkisel, ölçeklenebilir ve güvenli veri saklama |
-| **Önyüz (Frontend)** | HTML5, CSS3, JavaScript, Bootstrap | Tüm cihazlarla uyumlu (Responsive) kullanıcı ve admin arayüzü |
-| **Tasarım Kalıpları** | N-Tier, Repository Pattern, Dependency Injection | Katmanlar arası gevşek bağlılık ve yüksek test edilebilirlik |
-
----
-
-## 📂 Proje Dizin Yapısı
-
-```plaintext
-Asp.Net-MVC-hotel-reservation-system-/
-├── 📁 OtelZone.Entity/                 # Domain modelleri ve POCO sınıfları (Room, Booking, Guest vb.)
-├── 📁 OtelZone.DataAccess/             # Veritabanı Context, Migrations ve Repository sınıfları
-├── 📁 OtelZone.Business/               # İş kuralları, validasyonlar ve servis yöneticileri
-├── 📁 OtelZone.WebUI/                  # ASP.NET MVC Presentation Katmanı
-│   ├── 📁 Controllers/                 # Misafir ve Admin kontrolcüleri
-│   ├── 📁 Views/                       # Razor görünümleri (.cshtml)
-│   ├── 📁 Content/                     # CSS, görseller ve stil dosyaları
-│   ├── 📁 Scripts/                     # JavaScript kütüphaneleri
-│   └── 📄 Web.config / appsettings.json # Uygulama ve veritabanı bağlantı ayarları
-├── 📄 OtelZone.WebUI.sln               # Visual Studio Solution dosyası
-├── 📄 .gitignore
-├── 📄 LICENSE
-└── 📄 README.md
-```
-
----
-
-## 🚀 Kurulum ve Çalıştırma
-
-### Gereksinimler
-
-* **Visual Studio 2019 / 2022** (.NET Desktop & Web Development iş yükü yüklü)
-* **.NET SDK** (Proje sürümüne uygun .NET Framework veya .NET Core SDK)
-* **Microsoft SQL Server** (LocalDB, Express veya Standard sürüm)
-* **SQL Server Management Studio (SSMS)** *(Önerilir)*
-
----
-
-### Kurulum Adımları
-
-1. **Repoyu Klonlayın:**
-   ```bash
-   git clone [https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-.git](https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-.git)
-   cd Asp.Net-MVC-hotel-reservation-system-
-   ```
-
-2. **Çözümü Visual Studio ile Açın:**
-   `OtelZone.WebUI.sln` dosyasına çift tıklayarak projeyi Visual Studio'da açın.
-
-3. **Veritabanı Bağlantısını Yapılandırın:**
-   `OtelZone.WebUI/Web.config` (veya `appsettings.json`) dosyasındaki bağlantı dizesini kendi yerel SQL Server örneğinize göre düzenleyin:
-   ```xml
-   <connectionStrings>
-     <add name="OtelZoneConnection" 
-          connectionString="Server=localhost;Database=OtelZoneDb;Integrated Security=True;" 
-          providerName="System.Data.SqlClient" />
-   </connectionStrings>
-   ```
-
-4. **Veritabanı Migration İşlemini Uygulayın:**
-   *Visual Studio Package Manager Console* üzerinden:
-   ```powershell
-   Update-Database
-   ```
-   *(Eğer .NET Core CLI kullanıyorsanız: `dotnet ef database update --project OtelZone.DataAccess --startup-project OtelZone.WebUI`)*
-
-5. **Projeyi Başlatın:**
-   `OtelZone.WebUI` projesini başlangıç projesi (Startup Project) olarak ayarlayın ve **F5** tuşuna basarak IIS Express üzerinden tarayıcıda çalıştırın.
-
----
-
-## 🤝 Katkıda Bulunma
-
-Projeyi geliştirmeye katkıda bulunmak için:
-
-1. Repoyu Fork'layın (`Fork`)
-2. Yeni bir özellik dalı açın (`git checkout -b feature/YeniModul`)
-3. Değişikliklerinizi commit edin (`git commit -m 'feat: Ödeme entegrasyonu servisi eklendi'`)
-4. Dalınıza push yapın (`git push origin feature/YeniModul`)
-5. Bir **Pull Request** açın
-
----
-<div align="center">
-
-Geliştirici: **[Umut Güven Uslu](https://github.com/UmutGuvenUslu)**
-
-⭐ Projeyi faydalı bulduysanız yıldız vermeyi unutmayın!
-
-</div>
+> Veritabanı boş gelir. Şehir ve ilçe kayıtlarını elle eklemeniz, yönetici paneli için de bir kullanıcının `UserRole` değerini `Admin` yapmanız gerekir.
