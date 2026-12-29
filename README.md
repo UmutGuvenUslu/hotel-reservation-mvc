@@ -48,3 +48,7 @@ dotnet run --project OtelZone.WebUI --launch-profile https
 The application opens at `https://localhost:7137`.
 
 > The database starts empty. You need to add city and district records yourself, and set a user's `UserRole` to `Admin` to use the admin panel.
+
+## License
+
+The source code is available under the [MIT License](LICENSE). Third-party libraries and themes under `OtelZone.WebUI/wwwroot` keep their own licenses.
