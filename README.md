@@ -1,54 +1,50 @@
-# 🏨 OtelZone
+# OtelZone
 
-Otel arama, oda rezervasyonu ve yönetim paneli içeren, katmanlı yapıda bir ASP.NET Core MVC uygulaması.
+A layered ASP.NET Core MVC application for searching hotels and booking rooms, with an admin panel. Built with .NET 8, Entity Framework Core and SQL Server.
 
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)
-![EF Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)
-![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927)
+## Features
 
-## Özellikler
+**Customers**
 
-**Müşteri**
+- Sign up and sign in
+- Filter hotels by name, city and district
+- Hide rooms that already have an approved reservation on the selected dates
+- Create, list and cancel reservations
+- Rate and review hotels
 
-- Üyelik ve giriş
-- Otelleri ada, şehre ve ilçeye göre filtreleme
-- Seçilen tarihlerde onaylanmış rezervasyonu olan odaları eleme
-- Rezervasyon oluşturma, listeleme ve iptal etme
-- Otellere puan ve yorum bırakma
+**Admins**
 
-**Yönetici**
+- Add, edit and delete hotels and rooms
+- Approve, reject or put reservations on hold
+- List, edit and delete users
 
-- Otel ve oda ekleme, düzenleme, silme
-- Rezervasyonları onaylama, reddetme veya beklemeye alma
-- Kullanıcıları listeleme, düzenleme ve silme
+New reservations start out waiting for admin approval. Passwords are hashed with the `PasswordHasher` class from ASP.NET Core Identity, and hotel, room, user and approval actions require the admin role. There is a data model for payments, but no payment flow.
 
-Rezervasyonlar "Admin Onayı Bekleniyor" durumunda oluşturulur. Parolalar ASP.NET Core Identity'nin `PasswordHasher` sınıfıyla hash'lenir; otel, oda, kullanıcı ve onay işlemleri yönetici rolü ister. Ödeme için veri modeli vardır, ödeme akışı yoktur.
+## Architecture
 
-## Katmanlar
-
-| Proje | Görev |
+| Project | Responsibility |
 | :--- | :--- |
-| `OtelZone.Entity` | Varlıklar ve FluentValidation kuralları |
-| `OtelZone.DataAccess` | `OtelZoneContext` ve migration'lar |
-| `OtelZone.Business` | Otel ve kullanıcı servisleri |
-| `OtelZone.WebUI` | Controller'lar, Razor görünümleri ve statik dosyalar |
+| `OtelZone.Entity` | Entities and FluentValidation rules |
+| `OtelZone.DataAccess` | `OtelZoneContext` and migrations |
+| `OtelZone.Business` | Hotel and user services |
+| `OtelZone.WebUI` | Controllers, Razor views and static files |
 
-## Kurulum
+## Getting started
 
-.NET 8 SDK, SQL Server ve EF Core araçları (`dotnet tool install --global dotnet-ef`) gerekir.
+You need the .NET 8 SDK, SQL Server and the EF Core tools (`dotnet tool install --global dotnet-ef`).
 
 ```bash
 git clone https://github.com/UmutGuvenUslu/hotel-reservation-mvc.git
 cd hotel-reservation-mvc
 ```
 
-`OtelZone.WebUI/appsettings.json` içindeki `SqlConnection` değerini kendi sunucunuza göre düzenleyin, sonra:
+Set `SqlConnection` in `OtelZone.WebUI/appsettings.json` to your own server, then run:
 
 ```bash
 dotnet ef database update --project OtelZone.DataAccess --startup-project OtelZone.WebUI
 dotnet run --project OtelZone.WebUI --launch-profile https
 ```
 
-Uygulama `https://localhost:7137` adresinde açılır.
+The application opens at `https://localhost:7137`.
 
-> Veritabanı boş gelir. Şehir ve ilçe kayıtlarını elle eklemeniz, yönetici paneli için de bir kullanıcının `UserRole` değerini `Admin` yapmanız gerekir.
+> The database starts empty. You need to add city and district records yourself, and set a user's `UserRole` to `Admin` to use the admin panel.
