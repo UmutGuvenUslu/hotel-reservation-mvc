@@ -38,8 +38,8 @@ Rezervasyonlar "Admin Onayı Bekleniyor" durumunda oluşturulur. Parolalar ASP.N
 .NET 8 SDK, SQL Server ve EF Core araçları (`dotnet tool install --global dotnet-ef`) gerekir.
 
 ```bash
-git clone https://github.com/UmutGuvenUslu/Asp.Net-MVC-hotel-reservation-system-.git
-cd Asp.Net-MVC-hotel-reservation-system-
+git clone https://github.com/UmutGuvenUslu/hotel-reservation-mvc.git
+cd hotel-reservation-mvc
 ```
 
 `OtelZone.WebUI/appsettings.json` içindeki `SqlConnection` değerini kendi sunucunuza göre düzenleyin, sonra:
